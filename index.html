@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thanksgiving Ops</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="eyebrow">THANKSGIVING OPS · NOV 26 2026</span>
+    <h1>Dinner for 8</h1>
+  </div>
+  <div class="countdown">
+    <span class="eyebrow" id="cdLabel">DINNER IN</span>
+    <span class="cd" id="countdown">--:--:--</span>
+  </div>
+  <div class="settings">
+    <label class="eyebrow" for="dinnerAt">DINNER AT</label>
+    <input type="time" id="dinnerAt" value="18:00">
+    <button id="resetBtn" class="ghost" title="Restore sample data">Reset</button>
+  </div>
+</header>
+
+<section class="tiles" id="tiles"></section>
+
+<section class="hero">
+  <div class="card chart-card">
+    <div class="card-head">
+      <div>
+        <span class="eyebrow">OVEN TIMELINE</span>
+        <h2>What goes in, when</h2>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="chart-wrap" id="chartWrap">
+      <svg id="chart" viewBox="0 0 760 300" width="100%" role="img" aria-label="Oven timeline"></svg>
+      <div class="tooltip" id="tooltip" hidden></div>
+    </div>
+  </div>
+
+  <div class="card seat-card">
+    <div class="card-head">
+      <div>
+        <span class="eyebrow">SEATING PLAN</span>
+        <h2>Who sits where</h2>
+      </div>
+      <span class="hint" id="seatHint">Tap two seats to swap</span>
+    </div>
+    <div class="seat-wrap">
+      <svg id="seats" viewBox="0 0 360 360" width="100%" role="img" aria-label="Seating plan"></svg>
+    </div>
+    <form id="seatForm" class="inline-form">
+      <select id="seatSelect" aria-label="Seat"></select>
+      <input type="text" id="seatName" placeholder="Name for this seat" maxlength="24" required>
+      <button type="submit">Assign</button>
+    </form>
+  </div>
+</section>
+
+<section class="lower">
+  <div class="card menu-card">
+    <div class="card-head">
+      <div>
+        <span class="eyebrow">MENU</span>
+        <h2>What we're cooking</h2>
+      </div>
+      <span class="hint" id="menuHint"></span>
+    </div>
+    <ul class="menu" id="menu"></ul>
+    <form id="dishForm" class="inline-form dish-form">
+      <input type="text" id="dName" placeholder="Dish name" maxlength="32" required>
+      <select id="dCat" aria-label="Category">
+        <option value="turkey">Turkey</option>
+        <option value="side">Side</option>
+        <option value="bread">Bread</option>
+        <option value="dessert">Dessert</option>
+        <option value="stovetop">Stovetop</option>
+      </select>
+      <input type="number" id="dTemp" placeholder="°F" min="150" max="550" width="4">
+      <input type="time" id="dStart" value="17:00" aria-label="Start">
+      <span class="dash">–</span>
+      <input type="time" id="dEnd" value="17:30" aria-label="End">
+      <button type="submit">Add dish</button>
+    </form>
+  </div>
+
+  <div class="card plan-card">
+    <div class="card-head">
+      <div>
+        <span class="eyebrow">OVEN LOAD</span>
+        <h2>Busy minutes by hour</h2>
+      </div>
+    </div>
+    <svg id="load" viewBox="0 0 420 150" width="100%" role="img" aria-label="Oven busy minutes per hour"></svg>
+    <p class="note" id="loadNote"></p>
+  </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
