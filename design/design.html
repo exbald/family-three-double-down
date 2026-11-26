@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Double Down · Feast Board — design kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--color-bg);color:var(--color-ink);font-family:var(--font-display);font-size:var(--text-base);line-height:var(--text-line-height);-webkit-font-smoothing:antialiased}
+.board{max-width:1280px;margin:0 auto;padding:var(--space-board-pad);display:flex;flex-direction:column;gap:var(--space-7)}
+.eyebrow{margin:0;font-family:var(--font-mono);font-size:var(--text-2xs);letter-spacing:var(--text-tracking-eyebrow);text-transform:uppercase;color:var(--color-muted)}
+.tile{background:var(--color-surface);border:var(--border-w) solid var(--color-line);border-radius:var(--radius-tile);padding:var(--space-tile-pad)}
+.tile-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap;margin-bottom:var(--space-5)}
+.tile-head h2{margin:var(--space-2) 0 0;font-size:var(--text-h2);font-weight:var(--font-weight-bold);letter-spacing:var(--text-tracking-snug)}
+.hint{margin:var(--space-4) 0 0;font-family:var(--font-mono);font-size:var(--text-xs);color:var(--color-ink-2);line-height:1.45}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-7);align-items:start}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+
+/* ---- swatches ---- */
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--space-4)}
+.sw{border:var(--border-w) solid var(--color-line);border-radius:var(--radius-lg);overflow:hidden}
+.sw i{display:block;height:56px}
+.sw b{display:block;padding:var(--space-3) var(--space-4) 0;font-size:var(--text-sm);font-weight:var(--font-weight-semibold)}
+.sw span{display:block;padding:0 var(--space-4) var(--space-3);font-family:var(--font-mono);font-size:var(--text-2xs);color:var(--color-ink-2)}
+.sw small{display:block;padding:0 var(--space-4) var(--space-3);font-size:var(--text-2xs);color:var(--color-muted)}
+
+/* ---- type ---- */
+.type-row{display:grid;grid-template-columns:120px 1fr;gap:var(--space-4);align-items:baseline;padding:var(--space-3) 0;border-bottom:var(--border-w) solid var(--color-line)}
+.type-row:last-child{border-bottom:0}
+.type-row span{font-family:var(--font-mono);font-size:var(--text-2xs);color:var(--color-muted)}
+.t-xxl{font-size:var(--text-xxl);font-weight:var(--font-weight-bold);letter-spacing:var(--text-tracking-tight);line-height:1}
+.t-xl{font-family:var(--font-mono);font-size:var(--text-xl);font-weight:var(--font-weight-black);line-height:1}
+.t-h2{font-size:var(--text-h2);font-weight:var(--font-weight-bold);letter-spacing:var(--text-tracking-snug)}
+.t-lg{font-size:var(--text-lg);font-weight:var(--font-weight-medium);line-height:1.05}
+.t-md{font-size:var(--text-md);font-weight:var(--font-weight-bold);letter-spacing:var(--text-tracking-wide)}
+.t-base{font-size:var(--text-base);font-weight:var(--font-weight-medium)}
+.t-sm{font-family:var(--font-mono);font-size:var(--text-sm);font-weight:var(--font-weight-semibold)}
+.t-xs{font-family:var(--font-mono);font-size:var(--text-xs)}
+.t-xxs{font-size:var(--text-xxs);font-weight:var(--font-weight-medium)}
+.t-2xs{font-family:var(--font-mono);font-size:var(--text-2xs)}
+.t-3xs{font-family:var(--font-mono);font-size:var(--text-3xs);letter-spacing:var(--text-tracking-tag);font-weight:var(--font-weight-semibold)}
+
+/* ---- space / radii / shadows ---- */
+.bars{display:flex;flex-direction:column;gap:var(--space-2)}
+.bar-row{display:grid;grid-template-columns:64px 1fr 48px;gap:var(--space-3);align-items:center;font-family:var(--font-mono);font-size:var(--text-2xs);color:var(--color-ink-2)}
+.bar-row i{display:block;height:12px;border-radius:var(--radius-xs);background:var(--color-lime)}
+.radii{display:flex;flex-wrap:wrap;gap:var(--space-4)}
+.rd{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);font-family:var(--font-mono);font-size:var(--text-2xs);color:var(--color-ink-2)}
+.rd i{display:block;width:72px;height:56px;background:var(--color-surface-2);border:var(--border-w) solid var(--color-line)}
+.shadows{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--space-5)}
+.sh{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);padding:var(--space-6) var(--space-4);font-family:var(--font-mono);font-size:var(--text-2xs);color:var(--color-ink-2)}
+.sh i{display:block;width:120px;height:48px;border-radius:var(--radius-lg);background:var(--color-lime)}
+.sh i.dark{background:var(--color-surface-2);border:var(--border-w) solid var(--color-line)}
+.sh i.line{width:120px;height:2px;border-radius:0;background:var(--color-cyan)}
+.sh i.red{width:120px;height:2px;border-radius:0;background:var(--color-red)}
+.sh i.lime{width:120px;height:2px;border-radius:0;background:var(--color-lime)}
+
+/* ---- components ---- */
+.topbar{display:grid;grid-template-columns:1fr auto 1fr;gap:var(--space-6);align-items:center}
+.brand{display:flex;align-items:center;gap:var(--space-6)}
+.brand-dot{display:grid;place-items:center;width:42px;height:42px;border-radius:var(--radius-lg);background:var(--color-lime);font-size:24px;box-shadow:var(--shadow-brand-dot)}
+.brand-name{font-size:var(--text-h2);font-weight:var(--font-weight-bold);letter-spacing:var(--text-tracking-snug)}
+.brand-tag{font-family:var(--font-mono);font-size:var(--text-3xs);letter-spacing:var(--text-tracking-tag);color:var(--color-bg);background:var(--color-cyan);padding:3px 7px;border-radius:var(--radius-tag);font-weight:var(--font-weight-semibold);margin-left:var(--space-1)}
+.carve-chip{display:flex;align-items:center;gap:var(--space-7);background:var(--color-lime);color:var(--color-bg);padding:var(--space-4) 18px var(--space-4) var(--space-7);border-radius:var(--radius-xl);box-shadow:var(--shadow-block)}
+.carve-chip .eyebrow{color:var(--color-lime-ink)}
+.cd{font-family:var(--font-mono);font-weight:var(--font-weight-black);font-size:var(--text-xl);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.top-right{display:flex;align-items:center;gap:var(--space-7);justify-content:flex-end}
+
+.btn{border:var(--border-w) solid var(--color-lime);cursor:pointer;font-family:var(--font-mono);font-size:var(--text-sm);font-weight:var(--font-weight-semibold);padding:var(--space-btn-pad);border-radius:var(--radius-md);background:var(--color-lime);color:var(--color-bg);transition:filter .15s,transform .1s;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--color-ink-2);border-color:var(--color-line)}
+.btn.ghost:hover{color:var(--color-ink);border-color:var(--color-muted);filter:none}
+.btn.danger{background:transparent;color:var(--color-red);border-color:var(--color-red)}
+.btn.danger:hover{filter:none;background:var(--color-red-tint)}
+.btn.sm{padding:var(--space-btn-pad-sm);font-size:var(--text-xs)}
+
+input,select{font-family:var(--font-mono);font-size:var(--text-sm);color:var(--color-ink);background:var(--color-surface-2);border:var(--border-w) solid var(--color-line);border-radius:var(--radius-md);padding:var(--space-input-pad);min-width:0}
+input:focus,select:focus{outline:var(--border-focus) solid var(--color-lime);outline-offset:var(--border-focus-offset)}
+input::placeholder{color:var(--color-muted)}
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4)}
+
+.pill{font-family:var(--font-mono);font-size:var(--text-2xs);color:var(--color-ink-2);border:var(--border-w) solid var(--color-line);padding:var(--space-pill-pad);border-radius:var(--radius-pill);white-space:nowrap}
+.flag-chip{font-family:var(--font-mono);font-size:var(--text-2xs);font-weight:var(--font-weight-semibold);letter-spacing:var(--text-tracking-wide);padding:var(--space-chip-pad);border-radius:var(--radius-sm);white-space:nowrap}
+.flag-chip.ok{color:var(--color-lime);border:var(--border-w) solid var(--color-lime-border);background:var(--color-lime-tint)}
+.flag-chip.bad{color:var(--color-bg);background:var(--color-red);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--color-red-pulse)}50%{box-shadow:0 0 0 9px transparent}}
+.stats{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--font-mono);font-size:var(--text-2xs);color:var(--color-muted);letter-spacing:.04em}
+.stats b{color:var(--color-ink);font-weight:var(--font-weight-semibold)}
+.legend{display:flex;gap:var(--space-7);flex-wrap:wrap;font-family:var(--font-mono);font-size:var(--text-2xs);color:var(--color-ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:var(--space-3);white-space:nowrap}
+.legend i{width:12px;height:8px;border-radius:var(--radius-xs);display:inline-block}
+.legend i.line{width:14px;height:2px;background:var(--color-cyan);box-shadow:var(--shadow-glow-cyan-line)}
+.legend i.dash{width:14px;height:0;border-top:2px dashed var(--color-lime);background:transparent}
+.gantt{background:linear-gradient(180deg,var(--color-surface-gantt-top) 0%,var(--color-surface-gantt-bottom) 100%);border-color:var(--color-line-gantt)}
+.gantt-foot{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);flex-wrap:wrap;margin-top:var(--space-5)}
+#chart{display:block;width:100%;height:auto}
+#chart text{font-family:var(--font-mono);fill:var(--color-muted);font-size:var(--text-2xs)}
+#chart .lane-name{font-family:var(--font-display);font-size:var(--text-md);font-weight:var(--font-weight-bold);letter-spacing:var(--text-tracking-wide)}
+#chart .lane-sub{font-size:var(--text-3xs);fill:var(--color-muted)}
+#chart .bar-label{fill:var(--color-bg);font-size:var(--text-xxs);font-weight:var(--font-weight-semibold)}
+#chart .bar-label.dim{fill:var(--color-muted)}
+#chart .chip-text{fill:var(--color-bg);font-size:var(--text-2xs);font-weight:var(--font-weight-semibold);letter-spacing:.04em}
+#chart .scan-line{stroke:var(--color-cyan);stroke-width:2.5;filter:drop-shadow(0 0 5px var(--color-cyan)) drop-shadow(0 0 14px var(--color-cyan-glow))}
+#chart .scan-chip{fill:var(--color-cyan);filter:drop-shadow(0 0 8px var(--color-cyan-glow-strong))}
+#chart .carve-line{stroke:var(--color-lime);stroke-width:2;stroke-dasharray:6 4;filter:drop-shadow(0 0 5px var(--color-lime-glow))}
+#chart .late-flag{fill:var(--color-red);filter:drop-shadow(0 0 6px var(--color-red-glow))}
+
+.giant-row{display:flex;align-items:center;gap:var(--space-7);margin:var(--space-4) 0 var(--space-6)}
+.giant{font-size:var(--text-xxl);line-height:1;font-weight:var(--font-weight-bold);letter-spacing:var(--text-tracking-tight);min-width:100px;text-align:center;padding:var(--space-4) var(--space-10) var(--space-6);border-radius:var(--radius-giant);background:var(--color-lime);color:var(--color-bg);box-shadow:var(--shadow-block);font-variant-numeric:tabular-nums}
+.giant-label{display:flex;flex-direction:column;font-size:var(--text-lg);font-weight:var(--font-weight-medium);line-height:1.05}
+.giant-label small{font-family:var(--font-mono);font-size:var(--text-3xs);color:var(--color-ink-2);text-transform:uppercase;letter-spacing:var(--text-tracking-wide);margin-top:var(--space-1)}
+.seat-actions{display:flex;flex-direction:column;gap:var(--space-4);align-items:stretch}
+.tool-row{display:flex;gap:var(--space-4);flex-wrap:wrap;align-items:center}
+
+.table{position:relative;width:280px;aspect-ratio:1;margin:0 auto}
+.table-top{position:absolute;inset:23%;border-radius:var(--radius-round);background:var(--color-lime);box-shadow:var(--shadow-table);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-1)}
+.turkey{font-size:56px;line-height:1}
+.table-time{font-family:var(--font-mono);font-size:var(--text-3xs);font-weight:var(--font-weight-semibold);letter-spacing:var(--text-tracking-eyebrow);color:var(--color-bg)}
+.seat{position:absolute;width:26%;aspect-ratio:1;border-radius:var(--radius-round);background:var(--color-surface-2);border:var(--border-w-strong) solid var(--color-line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-1);padding:var(--space-3);color:var(--color-ink);transform:translate(-50%,-50%);transition:transform .2s,background .2s,border-color .2s;font:inherit}
+.seat-name{font-size:var(--text-xxs);font-weight:var(--font-weight-medium);line-height:1.1;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat-note{font-family:var(--font-mono);font-size:9.5px;color:var(--color-ink-2);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase;letter-spacing:.04em}
+.seat:hover{transform:translate(-50%,-50%) scale(1.07);border-color:var(--color-muted)}
+.seat.selected{background:var(--color-surface-selected);border-color:var(--color-lime);transform:translate(-50%,-50%) scale(1.1)}
+.seat.selected .seat-name{color:var(--color-lime)}
+.seat.empty{background:var(--color-surface);border-style:var(--border-style-dashed)}
+.seat.empty .seat-name{color:var(--color-muted)}
+
+.dish-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-5)}
+.dish{position:relative;display:grid;grid-template-columns:auto 1fr;gap:var(--space-1) var(--space-5);align-items:center;background:var(--color-surface-2);border:var(--border-w) solid transparent;border-radius:var(--radius-lg);padding:var(--space-dish-pad);transition:border-color .2s,opacity .2s}
+.dish:hover{border-color:var(--color-line)}
+.dish-emoji{font-size:22px;line-height:1;grid-row:span 2}
+.dish h3{margin:0;font-size:var(--text-base);font-weight:var(--font-weight-medium);line-height:1.2;padding-right:30px}
+.dish-meta{margin:0;font-family:var(--font-mono);font-size:var(--text-2xs);color:var(--color-ink-2);line-height:1.2;display:flex;align-items:center;gap:var(--space-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:8px;height:8px;border-radius:var(--radius-xs);display:inline-block;flex:none}
+.dish-check{position:absolute;top:9px;right:9px;width:26px;height:26px;border-radius:var(--radius-round);border:var(--border-w-check) solid var(--color-muted);background:var(--color-surface);color:transparent;font-size:14px;font-weight:var(--font-weight-bold);display:grid;place-items:center;padding:0}
+.dish.done{opacity:.8}
+.dish.done h3{color:var(--color-muted);text-decoration:line-through}
+.dish.done .dish-check{background:var(--color-lime);border-color:var(--color-lime);color:var(--color-bg)}
+
+.toast{position:static;display:inline-block;transform:none;opacity:1;background:var(--color-surface-2);color:var(--color-ink);border:var(--border-w) solid var(--color-line);border-left:var(--border-toast-accent) solid var(--color-lime);padding:var(--space-6) 18px;border-radius:var(--radius-lg);font-family:var(--font-mono);font-size:var(--text-sm);box-shadow:var(--shadow-toast)}
+
+@media (max-width:1000px){.row{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .board{padding:var(--space-board-pad-mobile)}
+  .tile{padding:var(--space-tile-pad-mobile);border-radius:var(--radius-xl)}
+  .topbar{grid-template-columns:1fr auto;gap:var(--space-4)}
+  .carve-chip{grid-column:1/-1;grid-row:2;justify-content:space-between}
+  .cd{font-size:28px}
+  .brand-name{font-size:19px}
+  .brand-tag{display:none}
+  .tile-head h2{font-size:20px}
+  .giant{font-size:84px;min-width:84px;padding:6px 16px 12px;border-radius:22px}
+  .giant-label{font-size:19px}
+  .dish-grid{grid-template-columns:1fr}
+  .form{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="board">
+
+  <header class="topbar">
+    <div class="brand"><span class="brand-dot">🦃</span><span class="brand-name">Feast Board</span><span class="brand-tag">OVEN OPS</span></div>
+    <div class="carve-chip"><span class="eyebrow">CARVE IN</span><span class="cd">02:14:07</span></div>
+    <div class="top-right"><span class="eyebrow">Thanksgiving</span><button class="btn ghost" type="button">Reset</button></div>
+  </header>
+
+  <!-- COLOUR -->
+  <section class="tile">
+    <div class="tile-head"><div><span class="eyebrow">COLOUR</span><h2>Neutrals &amp; accents</h2></div><span class="pill">13 solid + tints</span></div>
+    <div class="swatches">
+      <div class="sw"><i style="background:var(--color-bg)"></i><b>bg</b><span>#0B0F14</span><small>page; text on lime</small></div>
+      <div class="sw"><i style="background:var(--color-surface)"></i><b>surface</b><span>#11171F</span><small>tiles</small></div>
+      <div class="sw"><i style="background:var(--color-surface-2)"></i><b>surface-2</b><span>#181F29</span><small>inputs, dish tiles</small></div>
+      <div class="sw"><i style="background:linear-gradient(180deg,var(--color-surface-gantt-top),var(--color-surface-gantt-bottom))"></i><b>gantt tile</b><span>#121A22 → #0F141B</span><small>hero gradient</small></div>
+      <div class="sw"><i style="background:var(--color-surface-tooltip)"></i><b>tooltip</b><span>#05080C</span><small>chart tooltip</small></div>
+      <div class="sw"><i style="background:var(--color-surface-selected)"></i><b>selected</b><span>#1B2A12</span><small>selected seat</small></div>
+      <div class="sw"><i style="background:var(--color-line)"></i><b>line</b><span>#212B37</span><small>1px borders, grid</small></div>
+      <div class="sw"><i style="background:var(--color-line-gantt)"></i><b>line-gantt</b><span>#243040</span><small>hero border</small></div>
+      <div class="sw"><i style="background:var(--color-ink)"></i><b>ink</b><span>#E6EDF3</span><small>primary text</small></div>
+      <div class="sw"><i style="background:var(--color-ink-2)"></i><b>ink-2</b><span>#A3B0BD</span><small>secondary text</small></div>
+      <div class="sw"><i style="background:var(--color-muted)"></i><b>muted</b><span>#7D8B99</span><small>eyebrows, placeholders</small></div>
+      <div class="sw"><i style="background:var(--color-lime)"></i><b>lime</b><span>#C6F53F</span><small>primary accent</small></div>
+      <div class="sw"><i style="background:var(--color-lime-deep)"></i><b>lime-deep</b><span>#8DB312</span><small>hard shadow edge</small></div>
+      <div class="sw"><i style="background:var(--color-lime-ink)"></i><b>lime-ink</b><span>#2B3A0C</span><small>label on lime</small></div>
+      <div class="sw"><i style="background:var(--color-cyan)"></i><b>cyan</b><span>#57E6E6</span><small>now / live data</small></div>
+      <div class="sw"><i style="background:var(--color-orange)"></i><b>orange</b><span>#F08A2E</span><small>top rack / bread</small></div>
+      <div class="sw"><i style="background:var(--color-violet)"></i><b>violet</b><span>#B48AEE</span><small>dessert</small></div>
+      <div class="sw"><i style="background:var(--color-steel)"></i><b>steel</b><span>#8B98A8</span><small>stovetop</small></div>
+      <div class="sw"><i style="background:var(--color-red)"></i><b>red</b><span>#FF5D5D</span><small>late / danger</small></div>
+      <div class="sw"><i style="background:var(--color-table-shadow)"></i><b>table-shadow</b><span>#0E1319</span><small>table drop</small></div>
+      <div class="sw"><i style="background:var(--color-lime-tint);border-bottom:1px solid var(--color-lime-border)"></i><b>lime tint / border</b><span>rgba(198,245,63,.08 / .45)</span><small>OK chip</small></div>
+      <div class="sw"><i style="background:var(--color-red-tint);border-bottom:1px solid var(--color-red)"></i><b>red tint</b><span>rgba(255,93,93,.12)</span><small>danger hover</small></div>
+      <div class="sw"><i style="background:repeating-linear-gradient(90deg,var(--color-white-3) 0 20px,var(--color-white-1) 20px 40px)"></i><b>lane stripes</b><span>rgba(255,255,255,.03 / .012)</span><small>alternating lanes</small></div>
+    </div>
+  </section>
+
+  <!-- TYPE -->
+  <section class="tile">
+    <div class="tile-head"><div><span class="eyebrow">TYPE</span><h2>Space Grotesk for names, JetBrains Mono for ops</h2></div><span class="pill">500 / 700 · 400 / 600 / 800</span></div>
+    <div class="type-row"><span>xxl · 96/700</span><div class="t-xxl">8</div></div>
+    <div class="type-row"><span>xl · 34/800 mono</span><div class="t-xl">01:42:19</div></div>
+    <div class="type-row"><span>h2 · 24/700</span><div class="t-h2">What goes in, when</div></div>
+    <div class="type-row"><span>lg · 22/500</span><div class="t-lg">guests</div></div>
+    <div class="type-row"><span>md · 15/700 .06em</span><div class="t-md">BOTTOM · rack 1</div></div>
+    <div class="type-row"><span>base · 16/500</span><div class="t-base">Grandma June loves the dark meat</div></div>
+    <div class="type-row"><span>sm · 14 mono</span><div class="t-sm">SHUFFLE SEATS · Add dish · Reset</div></div>
+    <div class="type-row"><span>xs · 13 mono</span><div class="t-xs">Tap two seats to swap them.</div></div>
+    <div class="type-row"><span>xxs · 12.5</span><div class="t-xxs">Grandma June · Aunt Rosa</div></div>
+    <div class="type-row"><span>2xs · 12 mono</span><div class="t-2xs">OVEN GANTT · EVERY DISH CHAINED BACK FROM DINNER · 10 dishes</div></div>
+    <div class="type-row"><span>3xs · 11 mono</span><div class="t-3xs">OVEN OPS · rack 2 · CARVE 4:00 PM</div></div>
+  </section>
+
+  <!-- SPACE / RADIUS / SHADOW -->
+  <section class="tile">
+    <div class="tile-head"><div><span class="eyebrow">SPACE &amp; SHAPE</span><h2>Steps, radii, shadows</h2></div></div>
+    <div class="row" style="grid-template-columns:1fr 1fr 1fr;gap:var(--space-8)">
+      <div>
+        <span class="eyebrow">Spacing (px)</span>
+        <div class="bars" style="margin-top:var(--space-4)">
+          <div class="bar-row"><span>--space-1</span><i style="width:2px"></i><b>2</b></div>
+          <div class="bar-row"><span>--space-2</span><i style="width:4px"></i><b>4</b></div>
+          <div class="bar-row"><span>--space-3</span><i style="width:6px"></i><b>6</b></div>
+          <div class="bar-row"><span>--space-4</span><i style="width:8px"></i><b>8</b></div>
+          <div class="bar-row"><span>--space-5</span><i style="width:10px"></i><b>10</b></div>
+          <div class="bar-row"><span>--space-6</span><i style="width:12px"></i><b>12</b></div>
+          <div class="bar-row"><span>--space-7</span><i style="width:14px"></i><b>14</b></div>
+          <div class="bar-row"><span>--space-8</span><i style="width:16px"></i><b>16</b></div>
+          <div class="bar-row"><span>--space-9</span><i style="width:18px"></i><b>18</b></div>
+          <div class="bar-row"><span>--space-10</span><i style="width:20px"></i><b>20</b></div>
+          <div class="bar-row"><span>--space-11</span><i style="width:22px"></i><b>22</b></div>
+          <div class="bar-row"><span>--space-12</span><i style="width:24px"></i><b>24</b></div>
+          <div class="bar-row"><span>--space-16</span><i style="width:32px"></i><b>32</b></div>
+          <div class="bar-row"><span>--space-20</span><i style="width:40px"></i><b>40</b></div>
+        </div>
+      </div>
+      <div>
+        <span class="eyebrow">Radii</span>
+        <div class="radii" style="margin-top:var(--space-4)">
+          <div class="rd"><i style="border-radius:var(--radius-xs)"></i>2</div>
+          <div class="rd"><i style="border-radius:var(--radius-tag)"></i>4</div>
+          <div class="rd"><i style="border-radius:var(--radius-sm)"></i>6</div>
+          <div class="rd"><i style="border-radius:var(--radius-bar)"></i>7</div>
+          <div class="rd"><i style="border-radius:var(--radius-md)"></i>8</div>
+          <div class="rd"><i style="border-radius:var(--radius-lg)"></i>10</div>
+          <div class="rd"><i style="border-radius:var(--radius-xl)"></i>12</div>
+          <div class="rd"><i style="border-radius:var(--radius-tile)"></i>14</div>
+          <div class="rd"><i style="border-radius:var(--radius-giant)"></i>26</div>
+          <div class="rd"><i style="border-radius:var(--radius-pill)"></i>999</div>
+          <div class="rd"><i style="border-radius:var(--radius-round)"></i>50%</div>
+        </div>
+      </div>
+      <div>
+        <span class="eyebrow">Borders</span>
+        <div class="mono" style="margin-top:var(--space-4);font-size:var(--text-2xs);color:var(--color-ink-2);line-height:2">
+          1px <code>--color-line</code> default<br>
+          2px seat ring · 1.5px check ring<br>
+          3px lime toast edge<br>
+          focus: 2px lime, offset 1px<br>
+          dashed = pending / empty
+        </div>
+      </div>
+    </div>
+    <div class="shadows" style="margin-top:var(--space-6)">
+      <div class="sh" style="background:var(--color-bg);border:1px solid var(--color-line);border-radius:var(--radius-lg)"><i style="box-shadow:var(--shadow-brand-dot)"></i>brand-dot · 0 5px 0 lime-deep</div>
+      <div class="sh" style="background:var(--color-bg);border:1px solid var(--color-line);border-radius:var(--radius-lg)"><i style="box-shadow:var(--shadow-block)"></i>block · 0 6px 0 lime-deep</div>
+      <div class="sh" style="background:var(--color-bg);border:1px solid var(--color-line);border-radius:var(--radius-lg)"><i style="border-radius:var(--radius-round);box-shadow:var(--shadow-table)"></i>table · inset −12px + drop</div>
+      <div class="sh" style="background:var(--color-bg);border:1px solid var(--color-line);border-radius:var(--radius-lg)"><i class="line" style="box-shadow:var(--shadow-glow-cyan)"></i>scan line · cyan glow</div>
+      <div class="sh" style="background:var(--color-bg);border:1px solid var(--color-line);border-radius:var(--radius-lg)"><i class="lime" style="box-shadow:var(--shadow-glow-lime)"></i>carve line · lime glow</div>
+      <div class="sh" style="background:var(--color-bg);border:1px solid var(--color-line);border-radius:var(--radius-lg)"><i class="red" style="box-shadow:var(--shadow-glow-red)"></i>late flag · red glow</div>
+      <div class="sh" style="background:var(--color-bg);border:1px solid var(--color-line);border-radius:var(--radius-lg)"><i class="dark" style="box-shadow:var(--shadow-tooltip)"></i>tooltip · 0 6px 20px</div>
+      <div class="sh" style="background:var(--color-bg);border:1px solid var(--color-line);border-radius:var(--radius-lg)"><i class="dark" style="box-shadow:var(--shadow-toast)"></i>toast · 0 10px 24px</div>
+    </div>
+  </section>
+
+  <!-- COMPONENT 1: gantt tile -->
+  <section class="tile gantt">
+    <div class="tile-head">
+      <div><span class="eyebrow">COMPONENT · HERO GANTT TILE</span><h2>What goes in, when</h2></div>
+      <div class="tool-row"><span class="flag-chip ok">✓ ON SCHEDULE</span><span class="flag-chip bad">⚠ 2 RUNNING LATE</span><label class="mono" style="font-size:var(--text-2xs);color:var(--color-muted);text-transform:uppercase;letter-spacing:.06em;display:flex;gap:var(--space-4);align-items:center">Dinner at <input type="time" value="16:00"></label></div>
+    </div>
+    <svg id="chart" viewBox="0 0 1200 248" role="img" aria-label="Sample oven lanes">
+      <defs><linearGradient id="glow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#57E6E6" stop-opacity="0"/><stop offset=".5" stop-color="#57E6E6" stop-opacity=".3"/><stop offset="1" stop-color="#57E6E6" stop-opacity="0"/></linearGradient></defs>
+      <!-- lanes -->
+      <rect x="104" y="48" width="1078" height="56" fill="rgba(255,255,255,.012)"/><rect x="0" y="60" width="4" height="32" rx="2" fill="#F08A2E"/><text x="14" y="73" class="lane-name" style="fill:#F08A2E">TOP</text><text x="14" y="89" class="lane-sub">rack 3</text>
+      <rect x="104" y="104" width="1078" height="56" fill="rgba(255,255,255,.03)"/><rect x="0" y="116" width="4" height="32" rx="2" fill="#57E6E6"/><text x="14" y="129" class="lane-name" style="fill:#57E6E6">MIDDLE</text><text x="14" y="145" class="lane-sub">rack 2</text>
+      <rect x="104" y="160" width="1078" height="56" fill="rgba(255,255,255,.012)"/><rect x="0" y="172" width="4" height="32" rx="2" fill="#C6F53F"/><text x="14" y="185" class="lane-name" style="fill:#C6F53F">BOTTOM</text><text x="14" y="201" class="lane-sub">rack 1</text>
+      <line x1="0" y1="104" x2="1200" y2="104" stroke="#212B37"/><line x1="0" y1="160" x2="1200" y2="160" stroke="#212B37"/><line x1="0" y1="216" x2="1200" y2="216" stroke="#212B37"/>
+      <line x1="283" y1="48" x2="283" y2="216" stroke="#212B37" stroke-dasharray="2 5"/><line x1="463" y1="48" x2="463" y2="216" stroke="#212B37"/><line x1="643" y1="48" x2="643" y2="216" stroke="#212B37" stroke-dasharray="2 5"/><line x1="823" y1="48" x2="823" y2="216" stroke="#212B37"/><line x1="1003" y1="48" x2="1003" y2="216" stroke="#212B37" stroke-dasharray="2 5"/>
+      <text x="463" y="238" text-anchor="middle">12:00 PM</text><text x="823" y="238" text-anchor="middle">1:00 PM</text><text x="1090" y="238" text-anchor="middle">1:45 PM</text>
+      <!-- carve line -->
+      <line class="carve-line" x1="1100" y1="46" x2="1100" y2="216"/><rect x="1038" y="9" width="124" height="24" rx="6" fill="#C6F53F"/><text x="1100" y="25" text-anchor="middle" class="chip-text">CARVE · 4:00 PM</text>
+      <!-- bars -->
+      <rect x="150" y="58" width="160" height="36" rx="7" fill="#F08A2E" opacity=".22"/><rect x="151.5" y="59.5" width="157" height="33" rx="6" fill="none" stroke="#F08A2E" stroke-dasharray="4 4" opacity=".85"/><path d="M160 76 l4 4 l8 -9" stroke="#F08A2E" stroke-width="2.5" fill="none"/><text x="265" y="80.5" text-anchor="middle" class="bar-label dim">Rolls · 20m · 375°</text>
+      <rect x="420" y="114" width="150" height="36" rx="7" fill="#57E6E6"/><rect x="420" y="114" width="70" height="36" rx="7" fill="rgba(11,15,20,.3)"/><text x="495" y="136.5" text-anchor="middle" class="bar-label">Casserole · 45m</text>
+      <rect x="250" y="170" width="620" height="36" rx="7" fill="#C6F53F" stroke="#FF5D5D" stroke-width="2.5"/><rect class="late-flag" x="250" y="170" width="50" height="36" rx="7"/><text x="275" y="192.5" text-anchor="middle" class="chip-text">LATE</text><rect x="250" y="170" width="170" height="36" rx="7" fill="rgba(11,15,20,.3)"/><text x="650" y="192.5" text-anchor="middle" class="bar-label">Turkey · 165m · 325°</text>
+      <rect x="760" y="170" width="240" height="36" rx="7" fill="#C6F53F"/><text x="880" y="192.5" text-anchor="middle" class="bar-label">Stuffing · 40m · 350°</text>
+      <!-- now scan line -->
+      <g transform="translate(490,0)">
+        <rect x="-9" y="38" width="18" height="186" fill="url(#glow)"/>
+        <line x1="0" y1="38" x2="0" y2="216" class="scan-line"/>
+        <rect x="-29" y="4" width="58" height="26" rx="7" class="scan-chip"/><path d="M-7 30 L7 30 L0 38 Z" class="scan-chip"/><text x="0" y="22" text-anchor="middle" class="chip-text">12:15</text>
+      </g>
+    </svg>
+    <div class="gantt-foot">
+      <div class="stats"><span>OVEN ON <b>11:15 AM</b></span><span>OVEN TIME <b>6h 35m</b></span><span>IN OVEN NOW <b>2</b></span><span>DONE <b>3/10</b></span></div>
+      <div class="legend"><span><i style="background:var(--color-orange)"></i>TOP</span><span><i style="background:var(--color-cyan)"></i>MIDDLE</span><span><i style="background:var(--color-lime)"></i>BOTTOM</span><span><i style="background:var(--color-steel)"></i>STOVE</span><span><i class="dash"></i>Carve</span><span><i class="line"></i>Now</span><span><i style="background:var(--color-red)"></i>Late</span></div>
+    </div>
+    <p class="hint">Drag the glowing line to scrub “now” — anything past its start that isn’t ticked gets flagged. Tap a bar to tick it off.</p>
+  </section>
+
+  <div class="row">
+    <!-- COMPONENT 2: giant stat + buttons + inputs -->
+    <section class="tile">
+      <div class="tile-head"><div><span class="eyebrow">COMPONENT · STAT RAIL + CONTROLS</span><h2>Seating · one table</h2></div><span class="pill">8 chairs</span></div>
+      <div class="giant-row"><div class="giant">8</div><div class="giant-label"><span>guests</span><small>8 chairs</small></div></div>
+      <div class="seat-actions">
+        <button class="btn" type="button">🔀 Shuffle seats</button>
+        <button class="btn ghost" type="button">＋ Add guest</button>
+        <button class="btn danger" type="button">Remove</button>
+        <div class="tool-row"><button class="btn sm" type="button">Seat them</button><button class="btn ghost sm" type="button">Back to live</button></div>
+      </div>
+      <p class="hint">Tap two seats to swap them.</p>
+      <form class="form" style="margin-top:var(--space-6)" onsubmit="return false">
+        <input name="name" placeholder="Guest name" required maxlength="24">
+        <input name="note" placeholder="Note (e.g. loves gravy)" maxlength="24">
+        <input name="oven" type="number" placeholder="Minutes in oven">
+        <select aria-label="Category"><option>Main</option><option selected>Side</option><option>Dessert</option></select>
+        <select aria-label="Rack"><option selected>Rack: auto</option><option>Top rack</option><option>Middle rack</option></select>
+        <button class="btn" type="submit">Add dish</button>
+      </form>
+    </section>
+
+    <!-- COMPONENT 3: table + seats + dish tiles -->
+    <section class="tile">
+      <div class="tile-head"><div><span class="eyebrow">COMPONENT · SEATS &amp; DISH TILES</span><h2>What we're cooking</h2></div><span class="pill">10 dishes</span></div>
+      <div class="table" style="width:220px;margin-bottom:var(--space-6)">
+        <div class="table-top"><span class="turkey">🦃</span><span class="table-time">CARVE <b>4:00 PM</b></span></div>
+        <div class="seat" style="left:50%;top:5%"><span class="seat-name">Grandma June</span><span class="seat-note">head</span></div>
+        <div class="seat selected" style="left:88%;top:30%"><span class="seat-name">Aunt Rosa</span><span class="seat-note">pies</span></div>
+        <div class="seat" style="left:88%;top:70%"><span class="seat-name">Uncle Ray</span><span class="seat-note">gravy</span></div>
+        <div class="seat empty" style="left:50%;top:95%"><span class="seat-name">Empty</span><span class="seat-note">chair</span></div>
+      </div>
+      <div class="dish-grid">
+        <div class="dish"><div class="dish-emoji">🦃</div><h3>Turkey</h3><p class="dish-meta"><i class="dot" style="background:var(--color-lime)"></i>Mom · 165m · 325° · bottom</p><button class="dish-check" type="button" aria-label="done">✓</button></div>
+        <div class="dish done"><div class="dish-emoji">🍞</div><h3>Rolls</h3><p class="dish-meta"><i class="dot" style="background:var(--color-orange)"></i>Aunt Rosa · 20m · 375° · top</p><button class="dish-check" type="button" aria-label="done">✓</button></div>
+        <div class="dish"><div class="dish-emoji">🍠</div><h3>Sweet potato casserole</h3><p class="dish-meta"><i class="dot" style="background:var(--color-cyan)"></i>Uncle Ray · 45m · 350° · middle</p><button class="dish-check" type="button" aria-label="done">✓</button></div>
+        <div class="dish"><div class="dish-emoji">🥧</div><h3>Pumpkin pie</h3><p class="dish-meta"><i class="dot" style="background:var(--color-violet)"></i>Aunt Rosa · 55m · 375° · top</p><button class="dish-check" type="button" aria-label="done">✓</button></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- COMPONENT 4: toast / flag / pill -->
+  <section class="tile">
+    <div class="tile-head"><div><span class="eyebrow">COMPONENT · FEEDBACK</span><h2>Toast, chips, pills</h2></div></div>
+    <div class="tool-row">
+      <span class="toast">Seats swapped · Grandma June ↔ Uncle Ray</span>
+      <span class="flag-chip ok">✓ ON SCHEDULE</span>
+      <span class="flag-chip bad">⚠ 2 RUNNING LATE · 1 should be out</span>
+      <span class="pill">10 dishes</span>
+      <span class="pill">8 chairs</span>
+    </div>
+    <p class="hint">Toast sits fixed at the bottom (24px), slides up over .25s, 3px lime left edge. Chips are radius 6, pills radius 999.</p>
+  </section>
+
+</div>
+</body>
+</html>

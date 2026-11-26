@@ -1,0 +1,130 @@
+/* Double Down · Feast Board — design tokens (extracted from the app's styles.css + app.js) */
+:root{
+  /* colour · neutrals */
+  --color-bg:#0B0F14;            /* page background, text on lime/cyan chips */
+  --color-surface:#11171F;       /* tiles, empty seat, dish-check */
+  --color-surface-2:#181F29;     /* inputs, dish tiles, seats, toast */
+  --color-surface-gantt-top:#121A22;
+  --color-surface-gantt-bottom:#0F141B;
+  --color-surface-tooltip:#05080C;
+  --color-surface-selected:#1B2A12;
+  --color-line:#212B37;          /* 1px borders, chart grid lines */
+  --color-line-gantt:#243040;
+  --color-ink:#E6EDF3;           /* primary text */
+  --color-ink-2:#A3B0BD;         /* secondary text: hints, meta, ghost labels */
+  --color-muted:#7D8B99;         /* eyebrows, axis, placeholders, notes */
+
+  /* colour · accents */
+  --color-lime:#C6F53F;          /* primary accent: brand, countdown, giant stat, table, primary button, focus ring, carve line, bottom rack / main */
+  --color-lime-deep:#8DB312;     /* lime's hard 3D shadow edge */
+  --color-lime-ink:#2B3A0C;      /* text on lime */
+  --color-cyan:#57E6E6;          /* data accent: brand tag, "now" scan line, middle rack / side */
+  --color-orange:#F08A2E;        /* top rack / bread */
+  --color-violet:#B48AEE;        /* dessert */
+  --color-steel:#8B98A8;         /* stovetop / stove lane */
+  --color-red:#FF5D5D;           /* late / overdue, danger button */
+  --color-table-shadow:#0E1319;
+
+  /* colour · alpha tints used by the app */
+  --color-lime-border:rgba(198,245,63,.45);
+  --color-lime-tint:rgba(198,245,63,.08);
+  --color-lime-glow:rgba(198,245,63,.55);
+  --color-cyan-glow:rgba(87,230,230,.65);
+  --color-cyan-glow-strong:rgba(87,230,230,.7);
+  --color-red-tint:rgba(255,93,93,.12);
+  --color-red-glow:rgba(255,93,93,.7);
+  --color-red-pulse:rgba(255,93,93,.55);
+  --color-white-3:rgba(255,255,255,.03);
+  --color-white-1:rgba(255,255,255,.012);
+  --color-elapsed:rgba(11,15,20,.3);
+  --color-shadow-soft:rgba(0,0,0,.5);
+
+  /* font */
+  --font-display:'Space Grotesk',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  --font-weight-medium:500;
+  --font-weight-semibold:600;
+  --font-weight-bold:700;
+  --font-weight-black:800;
+
+  /* text · scale (px) */
+  --text-xxl:96px;   /* giant guest count (84px ≤640px) */
+  --text-xl:34px;    /* live countdown (28px ≤640px) */
+  --text-h2:24px;    /* brand name, tile h2 (19–20px ≤640px) */
+  --text-lg:22px;    /* giant label (19px ≤640px) */
+  --text-md:15px;    /* chart lane name */
+  --text-base:16px;  /* body, dish name */
+  --text-sm:14px;    /* buttons, inputs, toast */
+  --text-xs:13px;    /* small button, hint */
+  --text-xxs:12.5px; /* seat name, bar label */
+  --text-2xs:12px;   /* eyebrow, pill, chips, legend, stats, tooltip, meta */
+  --text-3xs:11px;   /* brand tag, lane sub, table time, stat sub-label */
+  --text-tracking-tight:-.04em;
+  --text-tracking-snug:-.01em;
+  --text-tracking-wide:.06em;
+  --text-tracking-eyebrow:.08em;
+  --text-tracking-tag:.14em;
+
+  /* space · steps (px) */
+  --space-1:2px;
+  --space-2:4px;
+  --space-3:6px;
+  --space-4:8px;
+  --space-5:10px;
+  --space-6:12px;
+  --space-7:14px;
+  --space-8:16px;
+  --space-9:18px;
+  --space-10:20px;
+  --space-11:22px;
+  --space-12:24px;
+  --space-16:32px;
+  --space-20:40px;
+  /* composite paddings used as-is */
+  --space-board-pad:16px 24px 40px;
+  --space-board-pad-mobile:12px 12px 32px;
+  --space-tile-pad:20px 22px;
+  --space-tile-pad-mobile:14px;
+  --space-btn-pad:10px 16px;
+  --space-btn-pad-sm:7px 12px;
+  --space-input-pad:9px 10px;
+  --space-dish-pad:12px 12px 10px 14px;
+  --space-chip-pad:7px 11px;
+  --space-pill-pad:4px 10px;
+
+  /* radius */
+  --radius-xs:2px;    /* dots, legend swatch, lane rail, confetti */
+  --radius-tag:4px;   /* brand tag */
+  --radius-sm:6px;    /* flag chip, chart chips */
+  --radius-bar:7px;   /* gantt bars, scan chip */
+  --radius-md:8px;    /* buttons, inputs, tooltip */
+  --radius-lg:10px;   /* brand dot, dish tile, toast */
+  --radius-xl:12px;   /* carve chip, mobile tile */
+  --radius-tile:14px; /* tiles */
+  --radius-giant:26px;/* giant stat block (22px ≤640px) */
+  --radius-pill:999px;
+  --radius-round:50%; /* seats, table disc, check buttons */
+
+  /* border */
+  --border-w:1px;
+  --border-w-strong:2px;
+  --border-w-check:1.5px;
+  --border-toast-accent:3px;
+  --border-focus:2px;
+  --border-focus-offset:1px;
+  --border-style-dashed:dashed;
+
+  /* shadow · hard offset ("3D block") */
+  --shadow-brand-dot:0 5px 0 var(--color-lime-deep);
+  --shadow-block:0 6px 0 var(--color-lime-deep);
+  --shadow-table:inset 0 -12px 0 var(--color-lime-deep),0 10px 0 var(--color-table-shadow);
+  /* shadow · glow (data lines) */
+  --shadow-glow-cyan:0 0 5px var(--color-cyan) 0 0 14px var(--color-cyan-glow);
+  --shadow-glow-cyan-chip:0 0 8px var(--color-cyan-glow-strong);
+  --shadow-glow-cyan-line:0 0 6px var(--color-cyan);
+  --shadow-glow-lime:0 0 5px var(--color-lime-glow);
+  --shadow-glow-red:0 0 6px var(--color-red-glow);
+  /* shadow · soft dark */
+  --shadow-tooltip:0 6px 20px var(--color-shadow-soft);
+  --shadow-toast:0 10px 24px var(--color-shadow-soft);
+}
