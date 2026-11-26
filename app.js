@@ -1,16 +1,27 @@
 (() => {
-  const KEY = location.pathname + ':feastboard';
+  const KEY = location.pathname + ':feastboard:dd';
   const $ = s => document.querySelector(s);
   const SEATS = 8;
   const pad = n => String(n).padStart(2, '0');
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const LIME = '#C6F53F', CYAN = '#57E6E6', ORANGE = '#F08A2E', STEEL = '#8B98A8', VIOLET = '#B48AEE', RED = '#FF5D5D', BG = '#0B0F14';
 
   const CAT = {
-    main:     { c: '#C6F432', label: 'Main' },
-    side:     { c: '#3FC9E8', label: 'Side' },
-    bread:    { c: '#F08A2E', label: 'Bread' },
-    dessert:  { c: '#B48AEE', label: 'Dessert' },
-    stovetop: { c: '#8B98A8', label: 'Stovetop' },
+    main:     { c: LIME,   label: 'Main' },
+    side:     { c: CYAN,   label: 'Side' },
+    bread:    { c: ORANGE, label: 'Bread' },
+    dessert:  { c: VIOLET, label: 'Dessert' },
+    stovetop: { c: STEEL,  label: 'Stovetop' },
   };
+  // Oven racks = colour-coded lanes. Bottom gets the bird (lime), middle cyan, top orange.
+  const RACKS = [
+    { key: 'top',   name: 'TOP',    sub: 'rack 3',  c: ORANGE },
+    { key: 'mid',   name: 'MIDDLE', sub: 'rack 2',  c: CYAN },
+    { key: 'bot',   name: 'BOTTOM', sub: 'rack 1',  c: LIME },
+    { key: 'stove', name: 'STOVE',  sub: 'burners', c: STEEL },
+  ];
+  const rackName = k => ({ top: 'top rack', mid: 'middle rack', bot: 'bottom rack', stove: 'stovetop' }[k] || 'oven');
+  const PREF = { main: ['bot', 'mid', 'top'], dessert: ['top', 'mid', 'bot'], bread: ['top', 'mid', 'bot'], side: ['mid', 'top', 'bot'] };
 
   const defaultState = () => ({
     dinnerAt: '16:00',
@@ -25,16 +36,16 @@
       { name: 'Theo', note: 'age 9' },
     ],
     dishes: [
-      { id: 'd1', emoji: '🦃', name: 'Roast turkey', cat: 'main', cook: 'Dan', oven: 195, outBefore: 30, temp: 325, done: false },
-      { id: 'd2', emoji: '🍞', name: 'Herb stuffing', cat: 'side', cook: 'June', oven: 45, outBefore: 0, temp: 350, done: false },
-      { id: 'd3', emoji: '🥔', name: 'Mashed potatoes', cat: 'stovetop', cook: 'Priya', oven: 0, outBefore: 0, temp: null, done: false },
-      { id: 'd4', emoji: '🥦', name: 'Green bean casserole', cat: 'side', cook: 'Rosa', oven: 40, outBefore: 0, temp: 350, done: false },
-      { id: 'd5', emoji: '🍠', name: 'Sweet potato casserole', cat: 'side', cook: 'Sam', oven: 35, outBefore: 0, temp: 375, done: false },
-      { id: 'd6', emoji: '🥐', name: 'Dinner rolls', cat: 'bread', cook: 'Lily', oven: 15, outBefore: 5, temp: 375, done: false },
-      { id: 'd7', emoji: '🍒', name: 'Cranberry sauce', cat: 'stovetop', cook: 'Nana', oven: 0, outBefore: 0, temp: null, done: true },
-      { id: 'd8', emoji: '🥣', name: 'Gravy', cat: 'stovetop', cook: 'Dan', oven: 0, outBefore: 0, temp: null, done: false },
-      { id: 'd9', emoji: '🥧', name: 'Pumpkin pie', cat: 'dessert', cook: 'June', oven: 55, outBefore: 90, temp: 350, done: true },
-      { id: 'd10', emoji: '🍎', name: 'Apple pie', cat: 'dessert', cook: 'Rosa', oven: 50, outBefore: 90, temp: 375, done: false },
+      { id: 'd1',  emoji: '🦃', name: 'Roast turkey',           cat: 'main',     cook: 'Dan',   oven: 195, rest: 30,  temp: 325, rack: 'auto', done: false },
+      { id: 'd2',  emoji: '🍞', name: 'Herb stuffing',          cat: 'side',     cook: 'June',  oven: 45,  rest: 0,   temp: 350, rack: 'auto', done: false },
+      { id: 'd3',  emoji: '🥔', name: 'Mashed potatoes',        cat: 'stovetop', cook: 'Priya', oven: 30,  rest: 0,   temp: null, rack: 'auto', done: false },
+      { id: 'd4',  emoji: '🥦', name: 'Green bean casserole',   cat: 'side',     cook: 'Rosa',  oven: 40,  rest: 0,   temp: 350, rack: 'auto', done: false },
+      { id: 'd5',  emoji: '🍠', name: 'Sweet potato casserole', cat: 'side',     cook: 'Sam',   oven: 35,  rest: 0,   temp: 375, rack: 'auto', done: false },
+      { id: 'd6',  emoji: '🥐', name: 'Dinner rolls',           cat: 'bread',    cook: 'Lily',  oven: 15,  rest: 5,   temp: 375, rack: 'auto', done: false },
+      { id: 'd7',  emoji: '🍒', name: 'Cranberry sauce',        cat: 'stovetop', cook: 'Nana',  oven: 20,  rest: 120, temp: null, rack: 'auto', done: true },
+      { id: 'd8',  emoji: '🥣', name: 'Gravy',                  cat: 'stovetop', cook: 'Dan',   oven: 15,  rest: 10,  temp: null, rack: 'auto', done: false },
+      { id: 'd9',  emoji: '🥧', name: 'Pumpkin pie',            cat: 'dessert',  cook: 'June',  oven: 55,  rest: 90,  temp: 350, rack: 'auto', done: true },
+      { id: 'd10', emoji: '🍎', name: 'Apple pie',              cat: 'dessert',  cook: 'Rosa',  oven: 50,  rest: 90,  temp: 375, rack: 'auto', done: false },
     ],
   });
 
@@ -42,10 +53,9 @@
   try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
   if (!state || !Array.isArray(state.guests) || !Array.isArray(state.dishes)) state = defaultState();
   while (state.guests.length < SEATS) state.guests.push(null);
+  state.dishes.forEach(d => { if (d.rest == null) d.rest = d.outBefore || 0; if (!d.rack) d.rack = 'auto'; });
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
   save();
-
-  let selected = -1;
 
   // ---------- helpers ----------
   const toMin = t => { const [h, m] = (t || '16:00').split(':').map(Number); return h * 60 + (m || 0); };
@@ -54,10 +64,7 @@
   const fmtDur = m => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ' ' + (m % 60) + 'm' : ''}` : `${m}m`;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const dinnerMin = () => toMin(state.dinnerAt);
-  const ovenDishes = () => state.dishes
-    .filter(d => d.oven > 0)
-    .map(d => ({ ...d, out: dinnerMin() - (d.outBefore || 0), in: dinnerMin() - (d.outBefore || 0) - d.oven }))
-    .sort((a, b) => a.in - b.in);
+  const nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60; };
   const catOf = d => CAT[d.cat] || CAT.side;
   const PRAISE = ['Yum!', 'Chef’s kiss!', 'Looking good!', 'Smells amazing already!', 'Onward!', 'Nice one!'];
 
@@ -71,7 +78,7 @@
     let x = innerWidth / 2, y = innerHeight / 2;
     if (el && el.getBoundingClientRect) { const r = el.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; }
     const c = $('#confetti');
-    const colors = ['#C6F432', '#3FC9E8', '#F08A2E', '#B48AEE', '#E6EDF3'];
+    const colors = [LIME, CYAN, ORANGE, VIOLET, '#E6EDF3'];
     for (let i = 0; i < n; i++) {
       const s = document.createElement('span');
       s.className = 'confetti';
@@ -100,19 +107,30 @@
     return `Thanksgiving · ${nice}`;
   }
 
+  // ---------- the "now" scanline ----------
+  let scan = { mode: 'live', t: null };
+  let view = {};
+  let curItems = [];
+  let tickN = 0;
+  const scanT = () => scan.mode === 'sim' ? scan.t : clamp(nowMin(), view.T0 ?? 0, view.T1 ?? 1440);
+
   function tick() {
     const dm = dinnerMin(); const now = new Date();
     const t = new Date(now); t.setHours(Math.floor(dm / 60), dm % 60, 0, 0);
     const diff = Math.floor((t - now) / 1000);
     const el = $('#countdown'), lb = $('#cdLabel');
-    if (diff <= 0) { lb.textContent = 'DINNER TIME'; el.textContent = fmt(dm); return; }
-    lb.textContent = 'DINNER IN';
-    el.textContent = pad(Math.floor(diff / 3600)) + ':' + pad(Math.floor(diff % 3600 / 60)) + ':' + pad(diff % 60);
+    if (diff <= 0) { lb.textContent = 'CARVE TIME'; el.textContent = fmt(dm); }
+    else {
+      lb.textContent = 'CARVE IN';
+      el.textContent = pad(Math.floor(diff / 3600)) + ':' + pad(Math.floor(diff % 3600 / 60)) + ':' + pad(diff % 60);
+    }
+    if (scan.mode === 'live') { renderScan(); if (++tickN % 10 === 0) renderPlot(); }
   }
 
-  function renderAll() { renderSeats(); renderMenu(); renderChart(); renderStats(); tick(); }
+  function renderAll() { renderSeats(); renderMenu(); renderChart(); tick(); }
 
   // ---------- seating ----------
+  let selected = -1;
   function renderSeats() {
     const t = $('#table');
     t.querySelectorAll('.seat').forEach(e => e.remove());
@@ -197,13 +215,21 @@
   const CAT_ORDER = { main: 0, side: 1, bread: 2, dessert: 3, stovetop: 4 };
   function renderMenu() {
     const grid = $('#dishGrid'); grid.innerHTML = '';
+    const items = chain();
     const sorted = [...state.dishes].sort((a, b) => (CAT_ORDER[a.cat] ?? 3) - (CAT_ORDER[b.cat] ?? 3));
     sorted.forEach(d => {
       const el = document.createElement('article');
       el.className = 'dish' + (d.done ? ' done' : '');
-      const meta = [d.cook || 'someone', d.oven > 0 ? (d.temp ? d.temp + '°F · ' : '') + fmtDur(d.oven) : 'stovetop'].join(' · ');
+      const it = items.find(x => x.id === d.id);
+      let meta = [d.cook || 'someone'];
+      if (d.oven > 0) {
+        if (d.temp) meta.push(d.temp + '°');
+        meta.push(fmtDur(d.oven));
+        if (d.cat !== 'stovetop' && it) meta.push(rackName(it.rack));
+        if (it && it.early) meta.push(`out ${it.early}m early`);
+      } else meta.push('no cook');
       el.innerHTML = `<div class="dish-emoji">${d.emoji}</div><h3>${esc(d.name)}</h3>
-        <p class="dish-meta"><i class="dot" style="background:${catOf(d).c}"></i>${esc(meta)}</p>
+        <p class="dish-meta"><i class="dot" style="background:${catOf(d).c}"></i>${esc(meta.join(' · '))}</p>
         <button class="dish-check" type="button" data-act="toggle" data-id="${d.id}" aria-label="Mark ${esc(d.name)} done">✓</button>
         <button class="dish-x" type="button" data-act="remove" data-id="${d.id}" aria-label="Remove ${esc(d.name)}">×</button>`;
       grid.appendChild(el);
@@ -214,8 +240,8 @@
 
   function toggleDish(id, srcEl) {
     const d = state.dishes.find(x => x.id === id); if (!d) return;
-    d.done = !d.done; save(); renderMenu(); renderChart(); renderStats();
-    if (!d.done) { toast(`${d.name} is back on the to-do list.`); return; }
+    d.done = !d.done; save(); renderMenu(); renderPlot();
+    if (!d.done) { toast(`${d.name} is back on the plan.`); return; }
     if (state.dishes.every(x => x.done)) { celebrate(80, srcEl); toast('Everything’s ready — gobble gobble! 🦃'); }
     else { celebrate(14, srcEl); toast(PRAISE[Math.floor(Math.random() * PRAISE.length)]); }
   }
@@ -227,7 +253,7 @@
     if (b.dataset.act === 'remove') {
       const d = state.dishes.find(x => x.id === id); if (!d) return;
       state.dishes = state.dishes.filter(x => x.id !== id);
-      save(); renderMenu(); renderChart(); renderStats(); toast(`Removed ${d.name}.`);
+      save(); renderMenu(); renderChart(); toast(`Removed ${d.name}.`);
     }
   });
 
@@ -236,117 +262,255 @@
     const fd = new FormData(e.target);
     const name = (fd.get('name') || '').toString().trim(); if (!name) return;
     const cat = (fd.get('cat') || 'side').toString();
-    let oven = Math.max(0, Math.min(600, parseInt(fd.get('oven'), 10) || 0));
-    if (cat === 'stovetop') oven = 0;
-    const temp = oven > 0 ? (Math.max(150, Math.min(550, parseInt(fd.get('temp'), 10)) || (cat === 'main' ? 325 : 350))) : null;
-    state.dishes.push({
-      id: 'd' + Date.now(), emoji: (fd.get('emoji') || '🍽️').toString(), name, cat,
-      cook: (fd.get('cook') || '').toString().trim(), oven, temp,
-      outBefore: oven > 0 ? (cat === 'main' ? 30 : cat === 'dessert' ? 90 : 0) : 0, done: false,
-    });
-    save(); renderMenu(); renderChart(); renderStats(); e.target.reset();
+    const oven = clamp(parseInt(fd.get('oven'), 10) || 0, 0, 600);
+    const temp = oven > 0 && cat !== 'stovetop' ? (clamp(parseInt(fd.get('temp'), 10) || 0, 150, 550) || (cat === 'main' ? 325 : 350)) : null;
+    const rest = clamp(parseInt(fd.get('rest'), 10) || 0, 0, 240);
+    const rack = (fd.get('rack') || 'auto').toString();
+    const id = 'd' + Date.now();
+    state.dishes.push({ id, emoji: (fd.get('emoji') || '🍽️').toString(), name, cat, cook: (fd.get('cook') || '').toString().trim(), oven, temp, rest, rack, done: false });
+    save(); renderMenu(); renderChart(); e.target.reset();
     celebrate(20, e.target.querySelector('button[type=submit]'));
-    toast(`${name} added to the menu${oven ? ' — oven for ' + fmtDur(oven) : ''}!`);
+    const it = chain().find(x => x.id === id);
+    toast(`${name} added${it ? ` — ${it.rack === 'stove' ? 'stovetop' : rackName(it.rack)}, out by ${fmt(it.out)}` : ''}!`);
   });
 
-  // ---------- oven timeline ----------
-  function renderChart() {
-    const svg = $('#chart');
-    const list = ovenDishes();
+  // ---------- auto-chain: every dish walks backwards from dinner ----------
+  function chain() {
     const dm = dinnerMin();
-    const first = list.length ? list[0].in : dm - 240;
-    const last = list.length ? Math.max(dm, ...list.map(d => d.out)) : dm;
-    const T0 = Math.floor((first - 10) / 15) * 15;
-    const T1 = Math.ceil((last + 20) / 15) * 15;
-    const W = 600, padL = 172, padR = 14, rowH = 36, padT = 30, padB = 26;
-    const rows = Math.max(list.length, 3), H = padT + padB + rows * rowH;
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    const X = t => padL + (t - T0) / (T1 - T0) * (W - padL - padR);
-    const step = (T1 - T0) > 7 * 60 ? 120 : 60;
-    let out = '';
-    for (let t = Math.ceil(T0 / 60) * 60; t <= T1; t += step) {
-      const x = X(t);
-      out += `<line x1="${x}" y1="${padT - 12}" x2="${x}" y2="${H - padB}" stroke="var(--line)"/>`;
-      out += `<text x="${x}" y="${H - 8}" text-anchor="middle">${fmtAxis(t)}</text>`;
-    }
-    const dx = X(dm);
-    out += `<line x1="${dx}" y1="4" x2="${dx}" y2="${H - padB}" stroke="var(--lime)" stroke-width="1.5" stroke-dasharray="4 4"/>` +
-           `<text x="${dx - 6}" y="16" text-anchor="end" class="axis-title">DINNER ${fmt(dm)}</text>`;
-    const now = new Date(), nh = now.getHours() * 60 + now.getMinutes();
-    if (nh >= T0 && nh <= T1) {
-      const nx = X(nh);
-      out += `<line x1="${nx}" y1="4" x2="${nx}" y2="${H - padB}" stroke="var(--ink)" stroke-dasharray="2 3"/>`;
-      if (Math.abs(nx - dx) > 90) out += `<text x="${nx + 6}" y="16" text-anchor="start" style="fill:var(--ink)">NOW</text>`;
-    }
-    list.forEach((d, i) => {
-      const y = padT + i * rowH + rowH / 2, x1 = X(d.in), x2 = X(d.out), w = Math.max(x2 - x1, 6);
-      const label = `${d.temp ? d.temp + '°F · ' : ''}${fmtDur(d.oven)}`;
-      out += `<text x="${padL - 12}" y="${y + 4}" text-anchor="end" class="row-label${d.done ? ' done' : ''}">${esc(d.name)}</text>`;
-      out += `<rect class="bar" data-id="${d.id}" x="${x1}" y="${y - 11}" width="${w}" height="22" rx="5" fill="${catOf(d).c}" opacity="${d.done ? 0.4 : 1}"/>`;
-      if (w > label.length * 7.3 + 16) out += `<text x="${x1 + w / 2}" y="${y + 4}" text-anchor="middle" class="bar-label">${label}</text>`;
-      else out += `<text x="${x2 + 8}" y="${y + 4}" class="bar-label out">${label}</text>`;
+    const PR = { main: 0, dessert: 1, side: 2, bread: 3, stovetop: 4 };
+    const items = state.dishes.filter(d => d.oven > 0).map(d => {
+      const out = dm - (d.rest || 0);
+      return { ...d, out, in: out - d.oven, early: 0, lane: d.rack || 'auto', rack: null, subMode: false, sub: 0 };
     });
-    svg.innerHTML = out;
-    const cats = [...new Set(list.map(d => d.cat))];
-    $('#legend').innerHTML = cats.map(k => `<span><i style="background:${CAT[k].c}"></i>${CAT[k].label}</span>`).join('') +
-      `<span><i style="background:transparent;border:1px dashed var(--lime)"></i>Dinner</span>`;
+    items.sort((a, b) => (PR[a.cat] ?? 3) - (PR[b.cat] ?? 3) || b.oven - a.oven);
+    const lanes = {};
+    const hit = (arr, i, o) => arr.some(([a, b]) => i < b && a < o);
+    for (const it of items) {
+      if (it.cat === 'stovetop') { it.rack = 'stove'; (lanes.stove = lanes.stove || []).push([it.in, it.out]); continue; }
+      const prefs = it.lane !== 'auto'
+        ? [it.lane, ...['top', 'mid', 'bot'].filter(k => k !== it.lane)]
+        : (PREF[it.cat] || PREF.side);
+      let ok = false;
+      for (const r of prefs) if (!hit(lanes[r] || [], it.in, it.out)) { it.rack = r; ok = true; break; }
+      if (!ok) {
+        // every rack is busy: slide it earlier on the rack that needs the smallest nudge
+        let best = null;
+        for (const r of prefs) {
+          const arr = lanes[r] || [];
+          const cands = [0, ...arr.filter(([a]) => a < it.out).map(([a]) => it.out - a)].filter(s => s <= it.in).sort((x, y) => x - y);
+          for (const s of cands) if (!hit(arr, it.in - s, it.out - s)) { if (!best || s < best.s) best = { r, s }; break; }
+        }
+        if (!best) best = { r: prefs[0], s: 0 };
+        it.rack = best.r; it.in -= best.s; it.out -= best.s; it.early = best.s;
+      }
+      (lanes[it.rack] = lanes[it.rack] || []).push([it.in, it.out]);
+    }
+    // stovetop has several burners: overlapping items get their own sub-row
+    for (const r of RACKS) {
+      const arr = items.filter(i => i.rack === r.key);
+      const overlaps = arr.some((a, i) => arr.some((b, j) => j > i && a.in < b.out && b.in < a.out));
+      if (!overlaps) continue;
+      const rows = [];
+      for (const it of arr) {
+        let k = 0;
+        while (rows[k] && rows[k].some(([a, b]) => it.in < b && a < it.out)) k++;
+        (rows[k] = rows[k] || []).push([it.in, it.out]);
+        it.subMode = true; it.sub = k;
+      }
+    }
+    items.sort((a, b) => a.in - b.in);
+    return items;
+  }
 
-    const nIn = list.filter(d => d.done).length;
-    $('#ovenProgressFill').style.width = list.length ? (nIn / list.length * 100) + '%' : '0%';
-    $('#ovenStart').textContent = list.length ? fmt(list[0].in) : 'Nothing to bake';
-    $('#ovenCount').textContent = `${nIn} of ${list.length}`;
+  // ---------- oven gantt ----------
+  const svg = $('#chart'), plot = $('#plot'), scanG = $('#scan'), tip = $('#tooltip'), wrap = $('#chartWrap');
+
+  function computeView(items) {
+    const dm = dinnerMin();
+    const firstIn = items.length ? Math.min(...items.map(i => i.in)) : dm - 180;
+    const lastOut = items.length ? Math.max(...items.map(i => i.out)) : dm;
+    const T0 = Math.floor((firstIn - 20) / 30) * 30;
+    const T1 = Math.max(Math.ceil((Math.max(dm, lastOut) + 35) / 30) * 30, T0 + 120);
+    const W = 1200, padL = 104, padR = 18, padT = 48, padB = 32, laneH = 56;
+    const H = padT + padB + RACKS.length * laneH;
+    view = { W, H, T0, T1, padL, padR, padT, padB, laneH, X: t => padL + (t - T0) / (T1 - T0) * (W - padL - padR) };
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  }
+
+  function renderChart() { computeView(chain()); renderPlot(); renderScan(); }
+
+  function renderPlot() {
+    curItems = chain();
+    const { W, H, T0, T1, padL, padR, padT, padB, laneH, X } = view;
+    const dm = dinnerMin();
+    const sT = scanT();
+    const step = (T1 - T0) > 200 ? 60 : 30;
+    let out = '';
+    RACKS.forEach((r, i) => {
+      const y = padT + i * laneH;
+      out += `<rect x="${padL}" y="${y}" width="${W - padL - padR}" height="${laneH}" fill="${i % 2 ? 'rgba(255,255,255,.03)' : 'rgba(255,255,255,.012)'}"/>`;
+      out += `<rect x="0" y="${y + 12}" width="4" height="${laneH - 24}" rx="2" fill="${r.c}"/>`;
+      out += `<text x="14" y="${y + laneH / 2 - 3}" class="lane-name" style="fill:${r.c}">${r.name}</text>`;
+      out += `<text x="14" y="${y + laneH / 2 + 13}" class="lane-sub">${r.sub}</text>`;
+      if (i) out += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="var(--line)"/>`;
+    });
+    for (let t = Math.ceil(T0 / 30) * 30; t <= T1; t += 30) {
+      const x = X(t), major = t % step === 0;
+      out += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="var(--line)"${major ? '' : ' stroke-dasharray="2 5"'}/>`;
+      if (major) out += `<text x="${x}" y="${H - 10}" text-anchor="middle" class="axis">${fmtAxis(t)}</text>`;
+    }
+    out += `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--line)"/>`;
+    const dx = X(dm);
+    out += `<line class="carve-line" x1="${dx}" y1="${padT - 2}" x2="${dx}" y2="${H - padB}" stroke="${LIME}" stroke-width="2" stroke-dasharray="6 4"/>`;
+    out += `<rect x="${dx - 62}" y="9" width="124" height="24" rx="6" fill="${LIME}"/><text x="${dx}" y="25" text-anchor="middle" class="chip-text">CARVE · ${fmt(dm)}</text>`;
+
+    curItems.forEach(it => {
+      const li = Math.max(0, RACKS.findIndex(r => r.key === it.rack));
+      const r = RACKS[li], laneY = padT + li * laneH;
+      const bh = it.subMode ? 18 : 36;
+      const by = it.subMode ? laneY + 10 + it.sub * 20 : laneY + (laneH - bh) / 2;
+      const x1 = X(it.in), x2 = X(it.out), w = Math.max(x2 - x1, 8);
+      const label = `${it.name} · ${fmtDur(it.oven)}${it.temp ? ' · ' + it.temp + '°' : ''}`;
+      const late = !it.done && sT > it.in, overdue = late && sT >= it.out;
+      const ty = by + bh / 2 + 4.5;
+      if (it.done) {
+        out += `<rect class="bar" data-id="${it.id}" x="${x1}" y="${by}" width="${w}" height="${bh}" rx="7" fill="${r.c}" opacity=".22"/>`;
+        out += `<rect x="${x1 + 1.5}" y="${by + 1.5}" width="${w - 3}" height="${bh - 3}" rx="6" fill="none" stroke="${r.c}" stroke-dasharray="4 4" opacity=".85" pointer-events="none"/>`;
+        out += `<path d="M${x1 + 10} ${ty} l4 4 l8 -9" stroke="${r.c}" stroke-width="2.5" fill="none" pointer-events="none"/>`;
+      } else {
+        out += `<rect class="bar" data-id="${it.id}" x="${x1}" y="${by}" width="${w}" height="${bh}" rx="7" fill="${r.c}"${late ? ` stroke="${RED}" stroke-width="2.5"` : ''}/>`;
+        if (sT > it.in) {
+          const px = Math.min(X(sT), x2);
+          out += `<rect x="${x1}" y="${by}" width="${Math.max(px - x1, 0)}" height="${bh}" rx="7" fill="rgba(11,15,20,.3)" pointer-events="none"/>`;
+        }
+        if (late) {
+          out += `<rect class="late-flag" x="${x1}" y="${by}" width="50" height="${bh}" rx="7" pointer-events="none"/>`;
+          out += `<text x="${x1 + 25}" y="${ty}" text-anchor="middle" class="chip-text" pointer-events="none">${overdue ? 'OUT!' : 'LATE'}</text>`;
+        }
+      }
+      const left = x1 + (late ? 58 : it.done ? 28 : 10);
+      const tw = label.length * 7.6 + 8;
+      if (x2 - left > tw) out += `<text x="${(left + x2) / 2}" y="${ty}" text-anchor="middle" class="bar-label${it.done ? ' dim' : ''}">${esc(label)}</text>`;
+      else if (x2 + 10 + tw < W - padR) out += `<text x="${x2 + 10}" y="${ty}" class="bar-label out">${esc(label)}</text>`;
+      else out += `<text x="${x1 - 8}" y="${ty}" text-anchor="end" class="bar-label out">${esc(label)}</text>`;
+    });
+    plot.innerHTML = out;
+
+    const lateN = curItems.filter(i => !i.done && sT > i.in && sT < i.out).length;
+    const outN = curItems.filter(i => !i.done && sT >= i.out).length;
+    const chip = $('#lateChip');
+    if (!lateN && !outN) { chip.className = 'flag-chip ok'; chip.textContent = '✓ ON SCHEDULE'; }
+    else { chip.className = 'flag-chip bad'; chip.textContent = `⚠ ${lateN + outN} RUNNING LATE${outN ? ` · ${outN} should be out` : ''}`; }
+
+    $('#legend').innerHTML = RACKS.filter(r => curItems.some(i => i.rack === r.key)).map(r => `<span><i style="background:${r.c}"></i>${r.name}</span>`).join('') +
+      `<span><i class="dash"></i>Carve</span><span><i class="line"></i>Now</span><span><i style="background:${RED}"></i>Late</span>`;
+
+    const oven = curItems.filter(i => i.rack !== 'stove');
+    const total = oven.reduce((a, i) => a + i.oven, 0);
+    const inOven = curItems.filter(i => !i.done && sT > i.in && sT < i.out).length;
+    $('#ganttStats').innerHTML = [
+      ['OVEN ON', oven.length ? fmt(Math.min(...oven.map(i => i.in))) : '—'],
+      ['OVEN TIME', total ? fmtDur(total) : '—'],
+      ['IN OVEN NOW', inOven],
+      ['DONE', `${state.dishes.filter(d => d.done).length}/${state.dishes.length}`],
+    ].map(([l, v]) => `<span>${l} <b>${v}</b></span>`).join('');
     $('#dinnerInput').value = state.dinnerAt;
   }
 
-  (() => {
-    const svg = $('#chart'), tip = $('#tooltip'), wrap = $('#chartWrap');
-    svg.addEventListener('mouseover', e => {
-      const bar = e.target.closest('.bar'); if (!bar) return;
-      const d = ovenDishes().find(x => x.id === bar.dataset.id); if (!d) return;
-      tip.innerHTML = `<b>${esc(d.name)}</b><br>${fmt(d.in)} → ${fmt(d.out)} · ${fmtDur(d.oven)}${d.temp ? ' · ' + d.temp + '°F' : ''}<br>${d.done ? 'In the oven ✓' : 'Click to mark it in'}`;
-      tip.hidden = false;
-    });
-    svg.addEventListener('mousemove', e => {
-      if (tip.hidden) return;
-      const r = wrap.getBoundingClientRect();
-      tip.style.left = (e.clientX - r.left) + 'px';
-      tip.style.top = (e.clientY - r.top - 10) + 'px';
-    });
-    svg.addEventListener('mouseout', e => { if (e.target.closest('.bar')) tip.hidden = true; });
-    svg.addEventListener('click', e => {
-      const bar = e.target.closest('.bar'); if (!bar) return;
-      tip.hidden = true;
-      toggleDish(bar.dataset.id, bar);
-    });
-  })();
+  function renderScan() {
+    if (!view.W) return;
+    const { W, H, T0, T1, padL, padR, padT, padB, X } = view;
+    const real = nowMin();
+    const live = scan.mode !== 'sim';
+    const t = live ? clamp(real, T0, T1) : scan.t;
+    const x = X(t);
+    const label = (live && real < T0 ? '◂ ' : '') + fmt(Math.floor(live ? real : t)) + (live && real > T1 ? ' ▸' : '');
+    const cw = label.length * 7.4 + 24;
+    const cx = clamp(x, padL + cw / 2, W - padR - cw / 2);
+    scanG.setAttribute('transform', `translate(${x.toFixed(1)},0)`);
+    scanG.innerHTML = `
+      <rect x="-9" y="${padT - 10}" width="18" height="${H - padT - padB + 10}" fill="url(#scanGlow)" pointer-events="none"/>
+      <line x1="0" y1="${padT - 10}" x2="0" y2="${H - padB}" class="scan-line" pointer-events="none"/>
+      <g transform="translate(${(cx - x).toFixed(1)},0)" pointer-events="none">
+        <rect x="${-cw / 2}" y="4" width="${cw}" height="26" rx="7" class="scan-chip"/>
+        <path d="M-7 30 L7 30 L0 38 Z" class="scan-chip"/>
+        <text x="0" y="22" text-anchor="middle" class="chip-text">${label}</text>
+      </g>
+      <rect class="scan-hit" x="-18" y="0" width="36" height="${H}" fill="transparent" tabindex="0" role="slider" aria-label="Now — drag to scrub time" aria-valuemin="${T0}" aria-valuemax="${T1}" aria-valuenow="${Math.round(t)}" aria-valuetext="${fmt(Math.floor(t))}"/>`;
+  }
+
+  // drag / scrub
+  let dragging = false;
+  function scrubTo(e) {
+    const r = svg.getBoundingClientRect();
+    const xv = (e.clientX - r.left) / r.width * view.W;
+    let t = view.T0 + (xv - view.padL) / (view.W - view.padL - view.padR) * (view.T1 - view.T0);
+    scan = { mode: 'sim', t: clamp(Math.round(t / 5) * 5, view.T0, view.T1) };
+    $('#liveBtn').hidden = false;
+    renderScan(); renderPlot();
+  }
+  svg.addEventListener('pointerdown', e => {
+    if (!e.target.closest || !e.target.closest('.scan-hit')) return;
+    dragging = true; e.preventDefault();
+    try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+    scrubTo(e);
+  });
+  svg.addEventListener('pointermove', e => { if (dragging) scrubTo(e); });
+  const endDrag = e => { if (!dragging) return; dragging = false; try { svg.releasePointerCapture(e.pointerId); } catch (err) {} };
+  svg.addEventListener('pointerup', endDrag);
+  svg.addEventListener('pointercancel', endDrag);
+  svg.addEventListener('dblclick', e => { if (e.target.closest && e.target.closest('.scan-hit')) goLive(); });
+  svg.addEventListener('keydown', e => {
+    if (!e.target.closest || !e.target.closest('.scan-hit')) return;
+    const step = e.key === 'ArrowRight' ? 5 : e.key === 'ArrowLeft' ? -5 : 0;
+    if (!step) return;
+    e.preventDefault();
+    scan = { mode: 'sim', t: clamp((scan.mode === 'sim' ? scan.t : scanT()) + step, view.T0, view.T1) };
+    $('#liveBtn').hidden = false; renderScan(); renderPlot();
+  });
+  function goLive() { scan = { mode: 'live', t: null }; $('#liveBtn').hidden = true; renderScan(); renderPlot(); }
+  $('#liveBtn').addEventListener('click', goLive);
+
+  // tooltip + tap-to-tick on bars
+  svg.addEventListener('mouseover', e => {
+    const bar = e.target.closest && e.target.closest('.bar'); if (!bar) return;
+    const d = curItems.find(x => x.id === bar.dataset.id); if (!d) return;
+    const sT = scanT();
+    let status;
+    if (d.done) status = 'Out and resting ✓';
+    else if (sT >= d.out) status = 'OUT! Should be out of the oven by now';
+    else if (sT > d.in) status = 'IN THE OVEN NOW — due out ' + fmt(d.out);
+    else status = 'Goes in at ' + fmt(d.in);
+    tip.innerHTML = `<b>${esc(d.name)}</b> · ${d.temp ? d.temp + '° · ' : ''}${rackName(d.rack)}<br>${fmt(d.in)} → ${fmt(d.out)} · ${fmtDur(d.oven)}${d.early ? `<br><span class="warn">out ${d.early}m early · holds warm</span>` : ''}<br>${status}<br><span class="dim">Click to mark ${d.done ? 'it back on the plan' : 'it out of the oven'}</span>`;
+    tip.hidden = false;
+  });
+  svg.addEventListener('mousemove', e => {
+    if (tip.hidden) return;
+    const r = wrap.getBoundingClientRect();
+    tip.style.left = (e.clientX - r.left + wrap.scrollLeft) + 'px';
+    tip.style.top = (e.clientY - r.top - 10) + 'px';
+  });
+  svg.addEventListener('mouseout', e => { if (e.target.closest && e.target.closest('.bar')) tip.hidden = true; });
+  svg.addEventListener('click', e => {
+    const bar = e.target.closest && e.target.closest('.bar'); if (!bar) return;
+    tip.hidden = true;
+    toggleDish(bar.dataset.id, bar);
+  });
 
   $('#dinnerInput').addEventListener('change', e => {
     const v = e.target.value;
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) { e.target.value = state.dinnerAt; return; }
-    state.dinnerAt = v; save(); renderSeats(); renderChart(); tick();
-    toast(`Dinner at ${fmt(toMin(v))} — oven times updated.`);
+    state.dinnerAt = v; save(); renderSeats(); renderMenu(); renderChart(); tick();
+    toast(`Dinner at ${fmt(toMin(v))} — every dish re-chained.`);
   });
 
   $('#resetBtn').addEventListener('click', () => {
-    state = defaultState(); selected = -1; save(); renderAll();
-    toast('Sample data restored.');
+    state = defaultState(); selected = -1; scan = { mode: 'live', t: null }; $('#liveBtn').hidden = true;
+    save(); renderAll(); toast('Sample data restored.');
   });
-
-  // ---------- stats ----------
-  function renderStats() {
-    const list = ovenDishes();
-    const total = list.reduce((a, d) => a + d.oven, 0);
-    const done = state.dishes.filter(d => d.done).length;
-    $('#heroStats').innerHTML = [
-      [list.length, 'oven dishes'],
-      [total ? fmtDur(total) : '—', 'oven time'],
-      [`${done}/${state.dishes.length}`, 'dishes done'],
-    ].map(([v, l]) => `<div class="stat"><span class="stat-v">${esc(v)}</span><span class="stat-l">${l}</span></div>`).join('');
-  }
 
   // ---------- boot ----------
   $('#dateLabel').textContent = dateLabel();
   renderAll();
   setInterval(tick, 1000);
-  setInterval(renderChart, 60000); // keep the NOW line moving
 })();
