@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feast Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="board">
+  <header class="topbar">
+    <div class="brand"><span class="brand-dot">🦃</span><span class="brand-name">Feast Board</span></div>
+    <span class="date-chip"><span id="dateLabel">Thanksgiving</span> · dinner at <b id="topDinner">4:00 PM</b></span>
+  </header>
+
+  <section class="tile hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Thanksgiving dinner · one table, eight chairs</p>
+      <h1>Who sits where?</h1>
+      <div class="giant-row">
+        <div class="giant" id="giantNum">8</div>
+        <div class="giant-label"><span>guests</span><small>around the table</small></div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-coral" id="shuffleBtn" type="button">🔀 Shuffle seats</button>
+        <button class="btn btn-yellow" id="addGuestToggle" type="button">＋ Add guest</button>
+      </div>
+      <p class="hint" id="seatHint">Tap two seats to swap them.</p>
+      <button class="btn btn-ghost" id="removeGuestBtn" type="button" hidden>Remove</button>
+      <form class="inline-form" id="guestForm" hidden autocomplete="off">
+        <input name="name" placeholder="Guest name" required maxlength="24">
+        <input name="note" placeholder="Note (e.g. loves gravy)" maxlength="24">
+        <button class="btn btn-coral" type="submit">Seat them</button>
+      </form>
+    </div>
+    <div class="hero-table">
+      <div class="table" id="table">
+        <div class="table-top"><span class="turkey">🦃</span><span class="table-time">dinner at <b id="tableDinner">4:00 PM</b></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="row">
+    <div class="tile">
+      <div class="tile-head">
+        <h2>What we're cooking</h2>
+        <span class="pill" id="menuCount">10 dishes</span>
+      </div>
+      <div class="dish-grid" id="dishGrid"></div>
+      <form class="dish-form" id="dishForm" autocomplete="off">
+        <input name="name" placeholder="New dish" required maxlength="28">
+        <select name="emoji" aria-label="Emoji">
+          <option>🍽️</option><option>🦃</option><option>🥧</option><option>🍞</option><option>🥔</option><option>🥦</option><option>🍠</option><option>🥐</option><option>🍒</option><option>🥣</option><option>🍎</option><option>🥕</option><option>🌽</option><option>🥗</option><option>🍲</option><option>🍰</option>
+        </select>
+        <select name="cat" aria-label="Category"><option>Main</option><option selected>Side</option><option>Dessert</option></select>
+        <input name="cook" placeholder="Who cooks it" maxlength="20">
+        <input name="oven" type="number" min="0" max="600" step="5" placeholder="Oven minutes (0 = none)">
+        <button class="btn btn-yellow" type="submit">Add dish</button>
+      </form>
+    </div>
+
+    <div class="tile">
+      <div class="tile-head">
+        <h2>Oven timeline</h2>
+        <label class="time-input">Dinner at <input type="time" id="dinnerInput" value="16:00"></label>
+      </div>
+      <div class="oven-start"><small>Oven goes on at</small><span id="ovenStart">12:15 PM</span></div>
+      <div class="progress"><div class="progress-fill" id="ovenProgressFill"></div></div>
+      <p class="oven-count"><b id="ovenCount">0 of 7 in the oven</b> · tick each dish as it goes in</p>
+      <div class="oven-list" id="ovenList"></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="confetti"></div>
+<script src="app.js"></script>
+</body>
+</html>
