@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feast Board · Oven Gantt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="board">
+  <header class="topbar">
+    <div class="brand"><span class="brand-dot">🦃</span><span class="brand-name">Feast Board</span><span class="brand-tag">OVEN OPS</span></div>
+    <div class="carve-chip" id="carveChip" title="Live countdown to carving time">
+      <span class="eyebrow" id="cdLabel">CARVE IN</span>
+      <span class="cd" id="countdown">--:--:--</span>
+    </div>
+    <div class="top-right">
+      <span class="eyebrow" id="dateLabel">Thanksgiving</span>
+      <button id="resetBtn" class="btn ghost" type="button" title="Restore sample data">Reset</button>
+    </div>
+  </header>
+
+  <section class="tile gantt">
+    <div class="tile-head">
+      <div><span class="eyebrow">OVEN GANTT · EVERY DISH CHAINED BACK FROM DINNER</span><h2>What goes in, when</h2></div>
+      <div class="gantt-tools">
+        <span class="flag-chip ok" id="lateChip">✓ ON SCHEDULE</span>
+        <button class="btn ghost sm" id="liveBtn" type="button" hidden>Back to live</button>
+        <label class="time-input">Dinner at <input type="time" id="dinnerInput" value="16:00"></label>
+      </div>
+    </div>
+    <div class="chart-wrap" id="chartWrap">
+      <svg id="chart" role="img" aria-label="Oven timeline by rack">
+        <defs>
+          <linearGradient id="scanGlow" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#57E6E6" stop-opacity="0"/>
+            <stop offset=".5" stop-color="#57E6E6" stop-opacity=".3"/>
+            <stop offset="1" stop-color="#57E6E6" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <g id="plot"></g>
+        <g id="scan"></g>
+      </svg>
+      <div class="tooltip" id="tooltip" hidden></div>
+    </div>
+    <div class="gantt-foot">
+      <div class="stats" id="ganttStats"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <p class="hint">Drag the glowing line to scrub “now” — anything past its start that isn’t ticked gets flagged. Tap a bar to tick it off.</p>
+  </section>
+
+  <section class="row">
+    <div class="tile seats">
+      <div class="seats-left">
+        <span class="eyebrow">SEATING · ONE TABLE</span>
+        <div class="giant-row"><div class="giant" id="giantNum">8</div><div class="giant-label"><span>guests</span><small>8 chairs</small></div></div>
+        <div class="seat-actions">
+          <button class="btn" id="shuffleBtn" type="button">🔀 Shuffle seats</button>
+          <button class="btn ghost" id="addGuestToggle" type="button">＋ Add guest</button>
+          <button class="btn danger" id="removeGuestBtn" type="button" hidden>Remove</button>
+        </div>
+        <p class="hint" id="seatHint">Tap two seats to swap them.</p>
+        <form class="inline-form" id="guestForm" hidden autocomplete="off">
+          <input name="name" placeholder="Guest name" required maxlength="24">
+          <input name="note" placeholder="Note (e.g. loves gravy)" maxlength="24">
+          <button class="btn" type="submit">Seat them</button>
+        </form>
+      </div>
+      <div class="hero-table">
+        <div class="table" id="table">
+          <div class="table-top"><span class="turkey">🦃</span><span class="table-time">CARVE <b id="tableDinner">4:00 PM</b></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tile menu">
+      <div class="tile-head">
+        <div><span class="eyebrow">MENU</span><h2>What we're cooking</h2></div>
+        <span class="pill" id="menuCount">10 dishes</span>
+      </div>
+      <div class="dish-grid" id="dishGrid"></div>
+      <form class="dish-form" id="dishForm" autocomplete="off">
+        <input name="name" placeholder="New dish" required maxlength="28">
+        <select name="emoji" aria-label="Emoji">
+          <option>🍽️</option><option>🦃</option><option>🥧</option><option>🍞</option><option>🥔</option><option>🥦</option><option>🍠</option><option>🥐</option><option>🍒</option><option>🥣</option><option>🍎</option><option>🥕</option><option>🌽</option><option>🥗</option><option>🍲</option><option>🍰</option>
+        </select>
+        <select name="cat" aria-label="Category">
+          <option value="main">Main</option><option value="side" selected>Side</option><option value="bread">Bread</option><option value="dessert">Dessert</option><option value="stovetop">Stovetop</option>
+        </select>
+        <input name="cook" placeholder="Who cooks it" maxlength="20">
+        <input name="oven" type="number" min="0" max="600" step="5" placeholder="Minutes in oven">
+        <input name="temp" type="number" min="150" max="550" step="25" placeholder="°F (optional)">
+        <input name="rest" type="number" min="0" max="240" step="5" placeholder="Rest min before dinner">
+        <select name="rack" aria-label="Rack"><option value="auto">Rack: auto</option><option value="top">Top rack</option><option value="mid">Middle rack</option><option value="bot">Bottom rack</option></select>
+        <button class="btn" type="submit">Add dish</button>
+      </form>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="confetti"></div>
+<script src="app.js"></script>
+</body>
+</html>
