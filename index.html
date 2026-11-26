@@ -6,14 +6,18 @@
 <title>Feast Board</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="board">
   <header class="topbar">
     <div class="brand"><span class="brand-dot">🦃</span><span class="brand-name">Feast Board</span></div>
-    <span class="date-chip"><span id="dateLabel">Thanksgiving</span> · dinner at <b id="topDinner">4:00 PM</b></span>
+    <div class="countdown">
+      <span class="eyebrow" id="dateLabel">Thanksgiving</span>
+      <span class="cd-row"><span class="eyebrow" id="cdLabel">DINNER IN</span><span class="cd" id="countdown">--:--:--</span></span>
+    </div>
+    <button id="resetBtn" class="btn ghost" type="button" title="Restore sample data">Reset</button>
   </header>
 
   <section class="tile hero">
@@ -24,21 +28,22 @@
         <div class="giant" id="giantNum">8</div>
         <div class="giant-label"><span>guests</span><small>around the table</small></div>
       </div>
+      <div class="stats" id="heroStats"></div>
       <div class="actions">
-        <button class="btn btn-coral" id="shuffleBtn" type="button">🔀 Shuffle seats</button>
-        <button class="btn btn-yellow" id="addGuestToggle" type="button">＋ Add guest</button>
+        <button class="btn" id="shuffleBtn" type="button">🔀 Shuffle seats</button>
+        <button class="btn ghost" id="addGuestToggle" type="button">＋ Add guest</button>
+        <button class="btn danger" id="removeGuestBtn" type="button" hidden>Remove</button>
       </div>
       <p class="hint" id="seatHint">Tap two seats to swap them.</p>
-      <button class="btn btn-ghost" id="removeGuestBtn" type="button" hidden>Remove</button>
       <form class="inline-form" id="guestForm" hidden autocomplete="off">
         <input name="name" placeholder="Guest name" required maxlength="24">
         <input name="note" placeholder="Note (e.g. loves gravy)" maxlength="24">
-        <button class="btn btn-coral" type="submit">Seat them</button>
+        <button class="btn" type="submit">Seat them</button>
       </form>
     </div>
     <div class="hero-table">
       <div class="table" id="table">
-        <div class="table-top"><span class="turkey">🦃</span><span class="table-time">dinner at <b id="tableDinner">4:00 PM</b></span></div>
+        <div class="table-top"><span class="turkey">🦃</span><span class="table-time">DINNER <b id="tableDinner">4:00 PM</b></span></div>
       </div>
     </div>
   </section>
@@ -46,7 +51,7 @@
   <section class="row">
     <div class="tile">
       <div class="tile-head">
-        <h2>What we're cooking</h2>
+        <div><span class="eyebrow">MENU</span><h2>What we're cooking</h2></div>
         <span class="pill" id="menuCount">10 dishes</span>
       </div>
       <div class="dish-grid" id="dishGrid"></div>
@@ -55,22 +60,30 @@
         <select name="emoji" aria-label="Emoji">
           <option>🍽️</option><option>🦃</option><option>🥧</option><option>🍞</option><option>🥔</option><option>🥦</option><option>🍠</option><option>🥐</option><option>🍒</option><option>🥣</option><option>🍎</option><option>🥕</option><option>🌽</option><option>🥗</option><option>🍲</option><option>🍰</option>
         </select>
-        <select name="cat" aria-label="Category"><option>Main</option><option selected>Side</option><option>Dessert</option></select>
+        <select name="cat" aria-label="Category">
+          <option value="main">Main</option><option value="side" selected>Side</option><option value="bread">Bread</option><option value="dessert">Dessert</option><option value="stovetop">Stovetop</option>
+        </select>
         <input name="cook" placeholder="Who cooks it" maxlength="20">
         <input name="oven" type="number" min="0" max="600" step="5" placeholder="Oven minutes (0 = none)">
-        <button class="btn btn-yellow" type="submit">Add dish</button>
+        <input name="temp" type="number" min="150" max="550" step="25" placeholder="°F (optional)">
+        <button class="btn" type="submit">Add dish</button>
       </form>
     </div>
 
     <div class="tile">
       <div class="tile-head">
-        <h2>Oven timeline</h2>
+        <div><span class="eyebrow">OVEN TIMELINE</span><h2>What goes in, when</h2></div>
         <label class="time-input">Dinner at <input type="time" id="dinnerInput" value="16:00"></label>
       </div>
-      <div class="oven-start"><small>Oven goes on at</small><span id="ovenStart">12:15 PM</span></div>
-      <div class="progress"><div class="progress-fill" id="ovenProgressFill"></div></div>
-      <p class="oven-count"><b id="ovenCount">0 of 7 in the oven</b> · tick each dish as it goes in</p>
-      <div class="oven-list" id="ovenList"></div>
+      <div class="chart-wrap" id="chartWrap">
+        <svg id="chart" role="img" aria-label="Oven timeline"></svg>
+        <div class="tooltip" id="tooltip" hidden></div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="oven-foot">
+        <div class="progress"><div class="progress-fill" id="ovenProgressFill"></div></div>
+        <p class="oven-count"><b id="ovenStart">12:15 PM</b> oven on · <b id="ovenCount">0 of 7</b> in · tap a bar to tick it off</p>
+      </div>
     </div>
   </section>
 </div>
